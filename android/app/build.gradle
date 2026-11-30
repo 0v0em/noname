@@ -11,8 +11,8 @@ android {
         minSdk 24
         targetSdk 34
         // 每次 GitHub 打包自动递增，覆盖安装时版本号更高
-        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
-        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
     }
 
     // 固定签名：以后新版本可以直接覆盖安装，存档不会丢
