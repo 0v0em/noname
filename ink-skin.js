@@ -39,6 +39,7 @@
 	var FS = {
 		el: function () { return document.fullscreenElement || document.webkitFullscreenElement; },
 		installed: function () {
+			if (/ NonameInkApp\//.test(navigator.userAgent)) return true;
 			try { return matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
 		},
 		enter: function () {
@@ -56,7 +57,9 @@
 		},
 		toggle: function () { if (FS.el()) FS.exit(); else FS.enter(); }
 	};
-	FS.can = function () { var d = document.documentElement; return !!(d.requestFullscreen || d.webkitRequestFullscreen); };
+	// 在安卓应用（墨金外壳）里运行时：应用本身已经全屏横屏，不需要网页的全屏功能
+	FS.app = / NonameInkApp\//.test(navigator.userAgent);
+	FS.can = function () { if (FS.app) return false; var d = document.documentElement; return !!(d.requestFullscreen || d.webkitRequestFullscreen); };
 	FS.touch = ('ontouchstart' in document) || navigator.maxTouchPoints > 0;
 	// 双指手势：张开进入全屏，捏合退出全屏（只认刚好两根手指，不影响单指拖牌、点按）
 	(function () {

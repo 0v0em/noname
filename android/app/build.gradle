@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.ink.noname'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.ink.noname'
+        minSdk 24
+        targetSdk 34
+        // 每次 GitHub 打包自动递增，覆盖安装时版本号更高
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+
+    // 固定签名：以后新版本可以直接覆盖安装，存档不会丢
+    signingConfigs {
+        ink {
+            storeFile file('ink-release.keystore')
+            storePassword 'inknoname'
+            keyAlias 'ink'
+            keyPassword 'inknoname'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.ink
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

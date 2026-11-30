@@ -1,0 +1,47 @@
+name: Android APK
+
+# android/ 有改动时自动打包；也可以在 Actions 页面手动点「Run workflow」
+on:
+  push:
+    branches: [pwa]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            android
+            .github
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build APK
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+      - name: Rename
+        run: cp android/app/build/outputs/apk/release/app-release.apk noname-ink.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noname-ink-apk
+          path: noname-ink.apk
+      # 发布到 Releases，手机上直接打开下载链接就能装
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: 无名杀·墨金 安卓版
+          make_latest: true
+          body: |
+            手机下载下面的 noname-ink.apk 安装即可（需要允许「安装未知来源应用」）。
+            界面更新来自网站，平时不用重装；只有外壳程序更新时才需要重新下载。
+          files: noname-ink.apk
